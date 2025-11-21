@@ -1,0 +1,327 @@
+quí tienes el pseudocódigo detallado para el sistema TechLab, desglosado por las mismas secciones del código Python anterior. Este pseudocódigo te servirá como un borrador para entender la lógica antes de escribirlo en cualquier lenguaje.
+Módulo usuarios
+pseudocode
+// Constante para el nombre del archivo de usuarios
+DEFINIR ARCHIVO_USUARIOS = "usuarios.csv"
+
+// Función para validar credenciales de un administrador
+FUNCION validar_credenciales(usuario_ingresado, contrasena_ingresada)
+  INTENTAR
+    ABRIR ARCHIVO_USUARIOS en modo lectura
+    LEER CADA FILA del archivo
+    PARA CADA fila en el archivo
+      SI fila.usuario es igual a usuario_ingresado Y fila.contrasena es igual a contrasena_ingresada Y fila.rol es igual a "ADMIN"
+        RETORNAR VERDADERO
+      FIN SI
+    FIN PARA
+    CERRAR ARCHIVO
+    RETORNAR FALSO // No se encontró coincidencia
+  EXCEPTUAR ArchivoNoEncontrado
+    IMPRIMIR "Error grave: Archivo de usuarios no encontrado."
+    TERMINAR PROGRAMA con código de error
+  FIN INTENTAR
+FIN FUNCION
+
+// Función principal para el inicio de sesión
+FUNCION iniciar_sesion()
+  DEFINIR intentos = 0
+  DEFINIR MAX_INTENTOS = 3
+
+  MIENTRAS intentos < MAX_INTENTOS
+    IMPRIMIR "--- Login ---"
+    LEER usuario_ingresado
+    LEER contrasena_ingresada
+
+    SI validar_credenciales(usuario_ingresado, contrasena_ingresada)
+      IMPRIMIR "Sesión iniciada correctamente."
+      RETORNAR VERDADERO
+    SI NO
+      INCREMENTAR intentos
+      IMPRIMIR "Error de credenciales. Le quedan " + (MAX_INTENTOS - intentos) + " intentos."
+    FIN SI
+  FIN MIENTRAS
+
+  IMPRIMIR "Máximo de intentos alcanzado. Cerrando."
+  TERMINAR PROGRAMA con código de error
+FIN FUNCION
+Usa el código con precaución.
+
+Módulo equipos
+pseudocode
+// Constante para el nombre del archivo de equipos
+DEFINIR ARCHIVO_EQUIPOS = "equipos.csv"
+
+// Función interna para leer los datos de los equipos
+FUNCION _leer_equipos()
+  SI ARCHIVO_EQUIPOS NO EXISTE
+    RETORNAR lista vacía
+  FIN SI
+  ABRIR ARCHIVO_EQUIPOS en modo lectura
+  LEER TODAS LAS FILAS como lista de diccionarios
+  CERRAR ARCHIVO
+  RETORNAR la lista de equipos
+FIN FUNCION
+
+// Función interna para guardar los datos de los equipos
+FUNCION _guardar_equipos(equipos_data)
+  ABRIR ARCHIVO_EQUIPOS en modo escritura
+  ESCRIBIR ENCABEZADO del CSV
+  ESCRIBIR CADA FILA de equipos_data
+  CERRAR ARCHIVO
+FIN FUNCION
+
+// Función para registrar un nuevo equipo
+FUNCION registrar_equipo()
+  LEER equipo_id, nombre, categoria, descripcion
+  SI equipo_id O nombre está vacío
+    IMPRIMIR "ID y nombre son obligatorios."
+    RETORNAR
+  FIN SI
+  
+  DEFINIR equipos = _leer_equipos()
+  SI existe un equipo en 'equipos' con el mismo 'equipo_id'
+    IMPRIMIR "Error: El ID ya existe."
+    RETORNAR
+  FIN SI
+  
+  CREAR nuevo_equipo con los datos ingresados y estado "DISPONIBLE"
+  AGREGAR nuevo_equipo a 'equipos'
+  _guardar_equipos(equipos)
+  IMPRIMIR "Equipo registrado exitosamente."
+FIN FUNCION
+
+// Función para listar todos los equipos
+FUNCION listar_equipos()
+  DEFINIR equipos = _leer_equipos()
+  SI equipos está vacío
+    IMPRIMIR "No hay equipos registrados."
+    RETORNAR
+  FIN SI
+  PARA CADA equipo en equipos
+    IMPRIMIR ID, Nombre, Categoría, Estado del equipo
+  FIN PARA
+FIN FUNCION
+
+// Función para consultar un equipo específico
+FUNCION consultar_equipo(equipo_id)
+  SI equipo_id es nulo
+    LEER equipo_id
+  FIN SI
+  DEFINIR equipos = _leer_equipos()
+  BUSCAR equipo en 'equipos' con el 'equipo_id'
+  SI equipo es encontrado
+    IMPRIMIR todos los detalles del equipo
+    RETORNAR el equipo
+  SI NO
+    IMPRIMIR "Equipo no encontrado."
+    RETORNAR nulo
+  FIN SI
+FIN FUNCION
+
+// Función para actualizar el estado de un equipo
+FUNCION actualizar_estado_equipo(equipo_id, nuevo_estado)
+  DEFINIR equipos = _leer_equipos()
+  ENCONTRAR equipo en 'equipos' con 'equipo_id'
+  SI equipo es encontrado
+    ACTUALIZAR equipo.estado_actual = nuevo_estado
+    _guardar_equipos(equipos)
+  SI NO
+    IMPRIMIR "Error al actualizar estado: Equipo no encontrado."
+  FIN SI
+FIN FUNCION
+Usa el código con precaución.
+
+Módulo prestamos
+pseudocode
+// Constante para el nombre del archivo de préstamos
+DEFINIR ARCHIVO_PRESTAMOS = "prestamos.csv"
+// Reglas de negocio de días máximos
+DEFINIR LIMITES_DIAS = {"ESTUDIANTE": 3, "INSTRUCTOR": 7, "ADMINISTRATIVO": 10}
+
+// Función interna para leer los datos de los préstamos
+FUNCION _leer_prestamos()
+  SI ARCHIVO_PRESTAMOS NO EXISTE
+    RETORNAR lista vacía
+  FIN SI
+  ABRIR ARCHIVO_PRESTAMOS en modo lectura
+  LEER TODAS LAS FILAS como lista de diccionarios
+  CERRAR ARCHIVO
+  RETORNAR la lista de préstamos
+FIN FUNCION
+
+// Función interna para guardar los datos de los préstamos
+FUNCION _guardar_prestamos(prestamos_data)
+  ABRIR ARCHIVO_PRESTAMOS en modo escritura
+  ESCRIBIR ENCABEZADO del CSV
+  ESCRIBIR CADA FILA de prestamos_data
+  CERRAR ARCHIVO
+FIN FUNCION
+
+// Función para generar un ID de préstamo
+FUNCION _generar_id_prestamo(prestamos)
+  SI prestamos está vacío
+    RETORNAR "P001"
+  FIN SI
+  ULTIMO_ID = prestamos[último].prestamo_id
+  NUMERO = convertir a entero(ULTIMO_ID sin 'P') + 1
+  RETORNAR "P" + formatear NUMERO a 3 dígitos
+FIN FUNCION
+
+// Función para registrar una solicitud de préstamo
+FUNCION registrar_solicitud_prestamo()
+  LEER equipo_id
+  DEFINIR equipo = consultar_equipo(equipo_id)
+  SI equipo es nulo O equipo.estado_actual NO es "DISPONIBLE"
+    IMPRIMIR "Error: Equipo no disponible."
+    RETORNAR
+  FIN SI
+  
+  LEER usuario_prestatario, tipo_usuario, fecha_prestamo_str, dias_solicitados_str
+  
+  VALIDAR tipo_usuario contra LIMITES_DIAS
+  CONVERTIR dias_solicitados_str a entero
+  CONVERTIR fecha_prestamo_str a formato de fecha
+  
+  SI dias_solicitados > LIMITES_DIAS[tipo_usuario]
+    IMPRIMIR "Solicitud rechazada automáticamente por exceder límite de días."
+  FIN SI
+  
+  CREAR nuevo_prestamo con estado "PENDIENTE"
+  AGREGAR nuevo_prestamo a la lista de préstamos
+  _guardar_prestamos(lista de préstamos)
+  IMPRIMIR "Solicitud registrada como PENDIENTE."
+FIN FUNCION
+
+// Función para aprobar o rechazar préstamos
+FUNCION aprobar_o_rechazar_prestamo()
+  DEFINIR prestamos_pendientes = obtener solo préstamos PENDIENTES
+  SI prestamos_pendientes está vacío
+    IMPRIMIR "No hay solicitudes pendientes."
+    RETORNAR
+  FIN SI
+  
+  MOSTRAR lista de prestamos_pendientes
+  LEER prestamo_id, accion
+  
+  DEFINIR prestamos = _leer_prestamos()
+  ENCONTRAR préstamo en 'prestamos' con 'prestamo_id' y estado "PENDIENTE"
+  SI préstamo es encontrado
+    SI accion es "APROBAR"
+      ACTUALIZAR préstamo.estado = "APROBADO"
+      actualizar_estado_equipo(préstamo.equipo_id, "PRESTADO")
+      IMPRIMIR "Préstamo APROBADO."
+    SI NO SI accion es "RECHAZAR"
+      ACTUALIZAR préstamo.estado = "RECHAZADO"
+      IMPRIMIR "Préstamo RECHAZADO."
+    SI NO
+      IMPRIMIR "Acción no válida."
+      RETORNAR
+    FIN SI
+    _guardar_prestamos(prestamos)
+  SI NO
+    IMPRIMIR "Préstamo no encontrado o no está PENDIENTE."
+  FIN SI
+FIN FUNCION
+
+// Función para registrar la devolución de un equipo
+FUNCION registrar_devolucion()
+  DEFINIR prestamos_activos = obtener solo préstamos APROBADOS
+  SI prestamos_activos está vacío
+    IMPRIMIR "No hay préstamos activos."
+    RETORNAR
+  FIN SI
+  
+  MOSTRAR lista de prestamos_activos
+  LEER prestamo_id, fecha_devolucion_str
+  
+  DEFINIR prestamos = _leer_prestamos()
+  ENCONTRAR préstamo en 'prestamos' con 'prestamo_id' y estado "APROBADO"
+  SI préstamo es encontrado
+    CALCULAR dias_reales_usados
+    SI dias_reales_usados > préstamo.dias_autorizados
+      ACTUALIZAR préstamo.retraso = "SI"
+    SI NO
+      ACTUALIZAR préstamo.retraso = "NO"
+    FIN SI
+    ACTUALIZAR préstamo.estado = "DEVUELTO"
+    actualizar_estado_equipo(préstamo.equipo_id, "DISPONIBLE")
+    _guardar_prestamos(prestamos)
+    IMPRIMIR "Devolución registrada."
+  SI NO
+    IMPRIMIR "Préstamo no encontrado o no estaba APROBADO."
+  FIN SI
+FIN FUNCION
+
+// Funciones para consultar historial por usuario/equipo
+FUNCION consultar_historial_por_usuario()
+  LEER nombre de usuario
+  FILTRAR prestamos por usuario
+  MOSTRAR historial
+FIN FUNCION
+
+FUNCION consultar_historial_por_equipo()
+  LEER ID de equipo
+  FILTRAR prestamos por equipo
+  MOSTRAR historial
+FIN FUNCION
+Usa el código con precaución.
+
+Módulo reportes
+pseudocode
+// Función para exportar reporte a CSV
+FUNCION exportar_reporte_csv()
+  LEER mes, anio
+  DEFINIR todos_prestamos = _leer_prestamos()
+  FILTRAR todos_prestamos para obtener solo los DEVUELTOS en el mes y año
+  SI reporte_data está vacío
+    IMPRIMIR "No hay datos para el reporte."
+    RETORNAR
+  FIN SI
+  
+  DEFINIR nombre_archivo = "reporte_prestamos_" + anio + "_" + mes + ".csv"
+  ABRIR nombre_archivo en modo escritura
+  ESCRIBIR ENCABEZADO del reporte
+  ESCRIBIR CADA FILA de reporte_data
+  CERRAR ARCHIVO
+  IMPRIMIR "Reporte generado en " + nombre_archivo
+FIN FUNCION
+Usa el código con precaución.
+
+Módulo main
+pseudocode
+// Programa principal
+INICIO
+  SI iniciar_sesion() es VERDADERO
+    MOSTRAR menu_principal()
+  FIN SI
+FIN
+
+// Funciones de menú (como en el código Python)
+FUNCION menu_principal()
+  MIENTRAS VERDADERO
+    MOSTRAR opciones
+    LEER opcion
+    SEGUN opcion
+      1: llamar a menu_equipos()
+      2: llamar a menu_prestamos()
+      3: llamar a menu_historiales()
+      4: llamar a exportar_reporte_csv()
+      5: SALIR del programa
+    FIN SEGUN
+  FIN MIENTRAS
+FIN FUNCION
+
+FUNCION menu_equipos()
+  MIENTRAS VERDADERO
+    MOSTRAR opciones de equipos
+    LEER opcion
+    SEGUN opcion
+      1: llamar a registrar_equipo()
+      2: llamar a listar_equipos()
+      3: llamar a consultar_equipo()
+      4: SALIR del bucle
+    FIN SEGUN
+  FIN MIENTRAS
+FIN FUNCION
+
+// etc., para los otros menús
